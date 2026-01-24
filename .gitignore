@@ -43,3 +43,4 @@ Thumbs.db
 .angular
 .cache
 coverage
+package-lock.json
