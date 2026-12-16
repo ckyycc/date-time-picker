@@ -1,14 +1,18 @@
 # :date: :clock1: Angular Date/Time Picker
 
-[![npm](https://img.shields.io/npm/v/@danielmoncada/angular-datetime-picker.svg?maxAge=2592000?style=flat-square)](https://www.npmjs.com/package/@danielmoncada/angular-datetime-picker)
-[![npm](https://img.shields.io/npm/dm/@danielmoncada/angular-datetime-picker.svg)](https://www.npmjs.com/package/@danielmoncada/angular-datetime-picker)
+[![npm](https://img.shields.io/npm/v/nshviewer-angular-datetime-picker.svg?maxAge=2592000?style=flat-square)](https://www.npmjs.com/package/nshviewer-angular-datetime-picker)
+[![npm](https://img.shields.io/npm/dm/nshviewer-angular-datetime-picker.svg)](https://www.npmjs.com/package/nshviewer-angular-datetime-picker)
 
-**The current version of this package supports Angular 20**
+**The current version of this package supports Angular 22**
+
+> This is a fork of [danielmoncada/date-time-picker](https://github.com/danielmoncada/date-time-picker), published as **`nshviewer-angular-datetime-picker`** and kept up to date with the latest Angular releases.
 
 If you need support for other Angular version, see _Breaking Changes_ below.
 
 ## Breaking Changes
 
+-   Version 22.x.x is the official release for Angular 22 (requires TypeScript >= 6.0).
+-   Version 21.x.x is the official release for Angular 21.
 -   Version 20.x.x is the official release for Angular 20 and it also supports Angular 19.
 -   Version 19.x.x >= no longer supports ng 18. If you need ng 18 support, stick with version 18.x.x.
 -   Version 18.x.x >= no longer supports ng 17. If you need ng 17 support, stick with version 17.x.x.
@@ -24,11 +28,11 @@ This picker is responsive design, so feel free to try it in your desktops, table
 
 ## How to Use
 
-1.  Install with [npm](https://www.npmjs.com): `npm install @danielmoncada/angular-datetime-picker --save`
+1.  Install with [npm](https://www.npmjs.com): `npm install nshviewer-angular-datetime-picker --save`
 2.  Add styles.
     If you are using Angular CLI, you can add this to your styles.css:
     ```css
-    @import '@danielmoncada/angular-datetime-picker/assets/style/picker.min.css';
+    @import 'nshviewer-angular-datetime-picker/assets/style/picker.min.css';
     ```
     If you are not using the Angular CLI, you can include the picker.min.css via a `<link>` element in your index.html.
 3.  Add **OwlDateTimeModule** and **OwlNativeDateTimeModule** to your **@NgModule** like example below
@@ -37,7 +41,7 @@ This picker is responsive design, so feel free to try it in your desktops, table
     import { NgModule } from '@angular/core';
     import { BrowserModule } from '@angular/platform-browser';
     import { MyTestApp } from './my-test-app';
-    import { OwlDateTimeModule, OwlNativeDateTimeModule } from '@danielmoncada/angular-datetime-picker';
+    import { OwlDateTimeModule, OwlNativeDateTimeModule } from 'nshviewer-angular-datetime-picker';
 
     @NgModule({
         imports: [BrowserModule, OwlDateTimeModule, OwlNativeDateTimeModule],
@@ -45,6 +49,21 @@ This picker is responsive design, so feel free to try it in your desktops, table
         bootstrap: [MyTestApp],
     })
     export class MyTestAppModule {}
+    ```
+
+    For a standalone component / app (the default in Angular 22), import the modules directly into the component's `imports`:
+
+    ```typescript
+    import { Component } from '@angular/core';
+    import { OwlDateTimeModule, OwlNativeDateTimeModule } from 'nshviewer-angular-datetime-picker';
+
+    @Component({
+        selector: 'my-test-app',
+        standalone: true,
+        imports: [OwlDateTimeModule, OwlNativeDateTimeModule],
+        templateUrl: './my-test-app.html',
+    })
+    export class MyTestApp {}
     ```
 
 4.  Connecting a picker to an input and a trigger.
@@ -177,7 +196,11 @@ Localization for different languages and formats is defined by `OWL_DATE_TIME_LO
 
 ## Dependencies
 
-none
+This package relies on the following peer dependencies, which must be installed in your project:
+
+-   `@angular/common`
+-   `@angular/core`
+-   `@angular/cdk`
 
 ## Demo
 
@@ -190,4 +213,4 @@ none
 
 ## Author
 
-**Maintained and updated by Daniel Moncada, original implementatiom by Daniel Pan**
+**Maintained and updated by Kuang Cheng, forked from [danielmoncada/date-time-picker](https://github.com/danielmoncada/date-time-picker), original implementation by Daniel Pan**

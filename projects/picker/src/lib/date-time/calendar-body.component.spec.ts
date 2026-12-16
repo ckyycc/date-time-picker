@@ -3,7 +3,7 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CalendarCell, OwlCalendarBodyComponent } from './calendar-body.component';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('OwlCalendarBodyComponent', () => {
@@ -59,10 +59,9 @@ describe('OwlCalendarBodyComponent', () => {
         });
 
         it('cell should be selected on click', () => {
-            spyOn(testComponent, 'handleSelect');
+            vi.spyOn(testComponent, 'handleSelect').mockReturnValue(undefined);
             expect(testComponent.handleSelect).not.toHaveBeenCalled();
-            const todayElement =
-                calendarBodyNativeElement.querySelector('.owl-dt-calendar-cell-today') as HTMLElement;
+            const todayElement = calendarBodyNativeElement.querySelector('.owl-dt-calendar-cell-today') as HTMLElement;
             todayElement.click();
             fixture.detectChanges();
 
@@ -95,6 +94,7 @@ describe('OwlCalendarBodyComponent', () => {
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <table owl-date-time-calendar-body
                [rows]="rows"
@@ -115,6 +115,6 @@ class StandardCalendarBodyComponent {
     }
 }
 
-function createCell( value: number ) {
+function createCell(value: number) {
     return new CalendarCell(value, `${value}`, `${value}-label`, true);
 }

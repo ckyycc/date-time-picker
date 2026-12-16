@@ -2,18 +2,9 @@
  * calendar.component.spec
  */
 
-import {
-    ComponentFixture,
-    inject,
-    TestBed
-} from '@angular/core/testing';
-import { Component, NgZone } from '@angular/core';
-import {
-    MockNgZone,
-    dispatchFakeEvent,
-    dispatchMouseEvent,
-    dispatchKeyboardEvent
-} from '../../test-helpers';
+import { ComponentFixture, inject, TestBed } from '@angular/core/testing';
+import { Component, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { MockNgZone, dispatchFakeEvent, dispatchMouseEvent, dispatchKeyboardEvent } from '../../test-helpers';
 import { OwlNativeDateTimeModule } from './adapter/native-date-time.module';
 import { OwlDateTimeModule } from './date-time.module';
 import { OwlCalendarComponent } from './calendar.component';
@@ -23,20 +14,9 @@ import { ENTER, RIGHT_ARROW } from '@angular/cdk/keycodes';
 import { OwlMonthViewComponent } from './calendar-month-view.component';
 import { OwlYearViewComponent } from './calendar-year-view.component';
 import { OwlMultiYearViewComponent } from './calendar-multi-year-view.component';
-import {DateView} from './date-time.class';
+import { DateView } from './date-time.class';
 
-export const JAN = 0,
-    FEB = 1,
-    MAR = 2,
-    APR = 3,
-    MAY = 4,
-    JUN = 5,
-    JUL = 6,
-    AUG = 7,
-    SEP = 8,
-    OCT = 9,
-    NOV = 10,
-    DEC = 11;
+export const JAN = 0, FEB = 1, MAR = 2, APR = 3, MAY = 4, JUN = 5, JUL = 6, AUG = 7, SEP = 8, OCT = 9, NOV = 10, DEC = 11;
 
 describe('OwlCalendarComponent', () => {
     let zone: MockNgZone;
@@ -68,29 +48,21 @@ describe('OwlCalendarComponent', () => {
             fixture = TestBed.createComponent(StandardCalendarComponent);
             fixture.detectChanges();
 
-            const calendarDebugElement = fixture.debugElement.query(
-                By.directive(OwlCalendarComponent)
-            );
+            const calendarDebugElement = fixture.debugElement.query(By.directive(OwlCalendarComponent));
             calendarElement = calendarDebugElement.nativeElement;
 
-            periodButton = calendarElement.querySelector(
-                '.owl-dt-control-period-button'
-            ) as HTMLElement;
+            periodButton = calendarElement.querySelector('.owl-dt-control-period-button') as HTMLElement;
             calendarInstance = calendarDebugElement.componentInstance;
             testComponent = fixture.componentInstance;
         });
 
         it('should be in month view with specified month active', () => {
             expect(calendarInstance.currentView).toBe(DateView.MONTH);
-            expect(calendarInstance.pickerMoment).toEqual(
-                new Date(2018, JAN, 31)
-            );
+            expect(calendarInstance.pickerMoment).toEqual(new Date(2018, JAN, 31));
         });
 
         it('should select date in month view', () => {
-            const monthCell = calendarElement.querySelector(
-                '[aria-label="January 31, 2018"]'
-            );
+            const monthCell = calendarElement.querySelector('[aria-label="January 31, 2018"]');
             (monthCell as HTMLElement).click();
 
             fixture.detectChanges();
@@ -103,24 +75,17 @@ describe('OwlCalendarComponent', () => {
             fixture.detectChanges();
 
             expect(calendarInstance.currentView).toBe(DateView.MULTI_YEARS);
-            expect(calendarInstance.pickerMoment).toEqual(
-                new Date(2018, JAN, 31)
-            );
+            expect(calendarInstance.pickerMoment).toEqual(new Date(2018, JAN, 31));
 
-            (calendarElement.querySelector(
-                '.owl-dt-calendar-cell-active'
-            ) as HTMLElement).click();
+            (calendarElement.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
 
             fixture.detectChanges();
 
             expect(calendarInstance.currentView).toBe(DateView.YEAR);
 
-            (calendarElement.querySelector(
-                '.owl-dt-calendar-cell-active'
-            ) as HTMLElement).click();
+            (calendarElement.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
 
-            const normalizedMonth: Date =
-                fixture.componentInstance.selectedMonth;
+            const normalizedMonth: Date = fixture.componentInstance.selectedMonth;
             expect(normalizedMonth.getMonth()).toEqual(0);
         });
 
@@ -129,12 +94,8 @@ describe('OwlCalendarComponent', () => {
             fixture.detectChanges();
 
             expect(calendarInstance.currentView).toBe(DateView.MULTI_YEARS);
-            expect(calendarInstance.pickerMoment).toEqual(
-                new Date(2018, JAN, 31)
-            );
-            (calendarElement.querySelector(
-                '.owl-dt-calendar-cell-active'
-            ) as HTMLElement).click();
+            expect(calendarInstance.pickerMoment).toEqual(new Date(2018, JAN, 31));
+            (calendarElement.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
 
             fixture.detectChanges();
 
@@ -144,24 +105,18 @@ describe('OwlCalendarComponent', () => {
 
         it('should re-render when the i18n labels have changed', () => {
             inject([OwlDateTimeIntl], (intl: OwlDateTimeIntl) => {
-                const button = fixture.debugElement.nativeElement.querySelector(
-                    '.owl-dt-control-period-button'
-                );
+                const button = fixture.debugElement.nativeElement.querySelector('.owl-dt-control-period-button');
 
                 intl.switchToMultiYearViewLabel = 'Go to multi-year view?';
                 intl.changes.next();
                 fixture.detectChanges();
 
-                expect(button.getAttribute('aria-label')).toBe(
-                    'Go to multi-year view?'
-                );
+                expect(button.getAttribute('aria-label')).toBe('Go to multi-year view?');
             });
         });
 
         it('should set all buttons to be `type="button"`', () => {
-            const invalidButtons = calendarElement.querySelectorAll(
-                'button:not([type="button"])'
-            );
+            const invalidButtons = calendarElement.querySelectorAll('button:not([type="button"])');
             expect(invalidButtons.length).toBe(0);
         });
 
@@ -170,9 +125,7 @@ describe('OwlCalendarComponent', () => {
                 let calendarMainEl: HTMLElement;
 
                 beforeEach(() => {
-                    calendarMainEl = calendarElement.querySelector(
-                        '.owl-dt-calendar-main'
-                    ) as HTMLElement;
+                    calendarMainEl = calendarElement.querySelector('.owl-dt-calendar-main') as HTMLElement;
                     expect(calendarMainEl).not.toBeNull();
 
                     dispatchFakeEvent(calendarMainEl, 'focus');
@@ -180,9 +133,7 @@ describe('OwlCalendarComponent', () => {
                 });
 
                 it('should initially set pickerMoment', () => {
-                    expect(calendarInstance.pickerMoment).toEqual(
-                        new Date(2018, JAN, 31)
-                    );
+                    expect(calendarInstance.pickerMoment).toEqual(new Date(2018, JAN, 31));
                 });
 
                 it('should make the calendar main focusable', () => {
@@ -190,11 +141,9 @@ describe('OwlCalendarComponent', () => {
                 });
 
                 it('should not move focus to the active cell on init', () => {
-                    const activeCell = calendarMainEl.querySelector(
-                        '.owl-dt-calendar-cell-active'
-                    ) as HTMLElement;
+                    const activeCell = calendarMainEl.querySelector('.owl-dt-calendar-cell-active') as HTMLElement;
 
-                    spyOn(activeCell, 'focus').and.callThrough();
+                    vi.spyOn(activeCell, 'focus');
                     fixture.detectChanges();
                     zone.simulateZoneExit();
 
@@ -202,11 +151,9 @@ describe('OwlCalendarComponent', () => {
                 });
 
                 it('should move focus to the active cell when the view changes', () => {
-                    const activeCell = calendarMainEl.querySelector(
-                        '.owl-dt-calendar-cell-active'
-                    ) as HTMLElement;
+                    const activeCell = calendarMainEl.querySelector('.owl-dt-calendar-cell-active') as HTMLElement;
 
-                    spyOn(activeCell, 'focus').and.callThrough();
+                    vi.spyOn(activeCell, 'focus');
                     fixture.detectChanges();
                     zone.simulateZoneExit();
 
@@ -224,37 +171,25 @@ describe('OwlCalendarComponent', () => {
                         dispatchMouseEvent(periodButton, 'click');
                         fixture.detectChanges();
 
-                        expect(calendarInstance.currentView).toBe(
-                            DateView.MULTI_YEARS
-                        );
+                        expect(calendarInstance.currentView).toBe(DateView.MULTI_YEARS);
 
-                        (calendarMainEl.querySelector(
-                            '.owl-dt-calendar-cell-active'
-                        ) as HTMLElement).click();
+                        (calendarMainEl.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
                         fixture.detectChanges();
 
                         expect(calendarInstance.currentView).toBe(DateView.YEAR);
                     });
 
                     it('should return to month view on enter', () => {
-                        const tableBodyEl = calendarMainEl.querySelector(
-                            '.owl-dt-calendar-body'
-                        ) as HTMLElement;
+                        const tableBodyEl = calendarMainEl.querySelector('.owl-dt-calendar-body') as HTMLElement;
 
-                        dispatchKeyboardEvent(
-                            tableBodyEl,
-                            'keydown',
-                            RIGHT_ARROW
-                        );
+                        dispatchKeyboardEvent(tableBodyEl, 'keydown', RIGHT_ARROW);
                         fixture.detectChanges();
 
                         dispatchKeyboardEvent(tableBodyEl, 'keydown', ENTER);
                         fixture.detectChanges();
 
                         expect(calendarInstance.currentView).toBe(DateView.MONTH);
-                        expect(calendarInstance.pickerMoment).toEqual(
-                            new Date(2018, FEB, 28)
-                        );
+                        expect(calendarInstance.pickerMoment).toEqual(new Date(2018, FEB, 28));
                         expect(testComponent.selected).toBeUndefined();
                     });
                 });
@@ -264,30 +199,20 @@ describe('OwlCalendarComponent', () => {
                         dispatchMouseEvent(periodButton, 'click');
                         fixture.detectChanges();
 
-                        expect(calendarInstance.currentView).toBe(
-                            DateView.MULTI_YEARS
-                        );
+                        expect(calendarInstance.currentView).toBe(DateView.MULTI_YEARS);
                     });
 
                     it('should return to year view on enter', () => {
-                        const tableBodyEl = calendarMainEl.querySelector(
-                            '.owl-dt-calendar-body'
-                        ) as HTMLElement;
+                        const tableBodyEl = calendarMainEl.querySelector('.owl-dt-calendar-body') as HTMLElement;
 
-                        dispatchKeyboardEvent(
-                            tableBodyEl,
-                            'keydown',
-                            RIGHT_ARROW
-                        );
+                        dispatchKeyboardEvent(tableBodyEl, 'keydown', RIGHT_ARROW);
                         fixture.detectChanges();
 
                         dispatchKeyboardEvent(tableBodyEl, 'keydown', ENTER);
                         fixture.detectChanges();
 
                         expect(calendarInstance.currentView).toBe(DateView.YEAR);
-                        expect(calendarInstance.pickerMoment).toEqual(
-                            new Date(2019, JAN, 31)
-                        );
+                        expect(calendarInstance.pickerMoment).toEqual(new Date(2019, JAN, 31));
                         expect(testComponent.selected).toBeUndefined();
                     });
                 });
@@ -305,9 +230,7 @@ describe('OwlCalendarComponent', () => {
             fixture = TestBed.createComponent(CalendarWithCalendarWeeks);
             fixture.detectChanges();
 
-            const calendarDebugElement = fixture.debugElement.query(
-                By.directive(OwlCalendarComponent)
-            );
+            const calendarDebugElement = fixture.debugElement.query(By.directive(OwlCalendarComponent));
             calendarElement = calendarDebugElement.nativeElement;
 
             calendarInstance = calendarDebugElement.componentInstance;
@@ -315,7 +238,7 @@ describe('OwlCalendarComponent', () => {
         });
 
         it('should show calendar weeks when attribute showCalendarWeeks in true', () => {
-             // Check the initial value is false
+            // Check the initial value is false
             expect(calendarInstance.showCalendarWeeks).toBe(false);
             testComponent.showCalendarWeeks = true;
             fixture.detectChanges(); // Trigger change detection to apply the new value
@@ -324,7 +247,7 @@ describe('OwlCalendarComponent', () => {
         });
 
         it('should show calendar weeks classes only when attribute showCalendarWeeks in true', () => {
-             // Check the initial value is false
+            // Check the initial value is false
             expect(calendarInstance.showCalendarWeeks).toBe(false);
 
             // Verify classes are not present initially
@@ -359,9 +282,7 @@ describe('OwlCalendarComponent', () => {
             fixture = TestBed.createComponent(CalendarWithMinMaxComponent);
             fixture.detectChanges();
 
-            const calendarDebugElement = fixture.debugElement.query(
-                By.directive(OwlCalendarComponent)
-            );
+            const calendarDebugElement = fixture.debugElement.query(By.directive(OwlCalendarComponent));
             calendarElement = calendarDebugElement.nativeElement;
 
             calendarInstance = calendarDebugElement.componentInstance;
@@ -369,13 +290,11 @@ describe('OwlCalendarComponent', () => {
         });
 
         it('should re-render the month view when the minDate changes', () => {
-            const monthViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlMonthViewComponent)
-            );
+            const monthViewDebugElm = fixture.debugElement.query(By.directive(OwlMonthViewComponent));
             const monthViewComp = monthViewDebugElm.componentInstance;
             expect(monthViewComp).toBeTruthy();
 
-            spyOn(monthViewComp, 'generateCalendar').and.callThrough();
+            vi.spyOn(monthViewComp, 'generateCalendar');
             testComponent.minDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -383,13 +302,11 @@ describe('OwlCalendarComponent', () => {
         });
 
         it('should re-render the month view when the maxDate changes', () => {
-            const monthViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlMonthViewComponent)
-            );
+            const monthViewDebugElm = fixture.debugElement.query(By.directive(OwlMonthViewComponent));
             const monthViewComp = monthViewDebugElm.componentInstance;
             expect(monthViewComp).toBeTruthy();
 
-            spyOn(monthViewComp, 'generateCalendar').and.callThrough();
+            vi.spyOn(monthViewComp, 'generateCalendar');
             testComponent.maxDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -398,24 +315,18 @@ describe('OwlCalendarComponent', () => {
 
         it('should re-render the year view when the minDate changes', () => {
             fixture.detectChanges();
-            const periodButton = calendarElement.querySelector(
-                '.owl-dt-control-period-button'
-            ) as HTMLElement;
+            const periodButton = calendarElement.querySelector('.owl-dt-control-period-button') as HTMLElement;
             periodButton.click();
             fixture.detectChanges();
 
-            (calendarElement.querySelector(
-                '.owl-dt-calendar-cell-active'
-            ) as HTMLElement).click();
+            (calendarElement.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
             fixture.detectChanges();
 
-            const yearViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlYearViewComponent)
-            );
+            const yearViewDebugElm = fixture.debugElement.query(By.directive(OwlYearViewComponent));
             const yearViewComp = yearViewDebugElm.componentInstance;
             expect(yearViewComp).toBeTruthy();
 
-            spyOn(yearViewComp, 'generateMonthList').and.callThrough();
+            vi.spyOn(yearViewComp, 'generateMonthList');
             testComponent.minDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -424,24 +335,18 @@ describe('OwlCalendarComponent', () => {
 
         it('should re-render the year view when the maxDate changes', () => {
             fixture.detectChanges();
-            const periodButton = calendarElement.querySelector(
-                '.owl-dt-control-period-button'
-            ) as HTMLElement;
+            const periodButton = calendarElement.querySelector('.owl-dt-control-period-button') as HTMLElement;
             periodButton.click();
             fixture.detectChanges();
 
-            (calendarElement.querySelector(
-                '.owl-dt-calendar-cell-active'
-            ) as HTMLElement).click();
+            (calendarElement.querySelector('.owl-dt-calendar-cell-active') as HTMLElement).click();
             fixture.detectChanges();
 
-            const yearViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlYearViewComponent)
-            );
+            const yearViewDebugElm = fixture.debugElement.query(By.directive(OwlYearViewComponent));
             const yearViewComp = yearViewDebugElm.componentInstance;
             expect(yearViewComp).toBeTruthy();
 
-            spyOn(yearViewComp, 'generateMonthList').and.callThrough();
+            vi.spyOn(yearViewComp, 'generateMonthList');
             testComponent.maxDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -450,19 +355,15 @@ describe('OwlCalendarComponent', () => {
 
         it('should re-render the multi-years view when the minDate changes', () => {
             fixture.detectChanges();
-            const periodButton = calendarElement.querySelector(
-                '.owl-dt-control-period-button'
-            ) as HTMLElement;
+            const periodButton = calendarElement.querySelector('.owl-dt-control-period-button') as HTMLElement;
             periodButton.click();
             fixture.detectChanges();
 
-            const multiYearsViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlMultiYearViewComponent)
-            );
+            const multiYearsViewDebugElm = fixture.debugElement.query(By.directive(OwlMultiYearViewComponent));
             const multiYearsViewComp = multiYearsViewDebugElm.componentInstance;
             expect(multiYearsViewComp).toBeTruthy();
 
-            spyOn(multiYearsViewComp, 'generateYearList').and.callThrough();
+            vi.spyOn(multiYearsViewComp, 'generateYearList');
             testComponent.minDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -471,19 +372,15 @@ describe('OwlCalendarComponent', () => {
 
         it('should re-render the multi-years view when the maxDate changes', () => {
             fixture.detectChanges();
-            const periodButton = calendarElement.querySelector(
-                '.owl-dt-control-period-button'
-            ) as HTMLElement;
+            const periodButton = calendarElement.querySelector('.owl-dt-control-period-button') as HTMLElement;
             periodButton.click();
             fixture.detectChanges();
 
-            const multiYearsViewDebugElm = fixture.debugElement.query(
-                By.directive(OwlMultiYearViewComponent)
-            );
+            const multiYearsViewDebugElm = fixture.debugElement.query(By.directive(OwlMultiYearViewComponent));
             const multiYearsViewComp = multiYearsViewDebugElm.componentInstance;
             expect(multiYearsViewComp).toBeTruthy();
 
-            spyOn(multiYearsViewComp, 'generateYearList').and.callThrough();
+            vi.spyOn(multiYearsViewComp, 'generateYearList');
             testComponent.maxDate = new Date(2017, NOV, 1);
             fixture.detectChanges();
 
@@ -501,18 +398,14 @@ describe('OwlCalendarComponent', () => {
             fixture = TestBed.createComponent(CalendarWithDateFilterComponent);
             fixture.detectChanges();
 
-            const calendarDebugElement = fixture.debugElement.query(
-                By.directive(OwlCalendarComponent)
-            );
+            const calendarDebugElement = fixture.debugElement.query(By.directive(OwlCalendarComponent));
             calendarElement = calendarDebugElement.nativeElement;
             calendarInstance = calendarDebugElement.componentInstance;
             testComponent = fixture.componentInstance;
         });
 
         it('should disable and prevent selection of filtered dates', () => {
-            const monthCell = calendarElement.querySelector(
-                '[aria-label="January 2, 2018"]'
-            );
+            const monthCell = calendarElement.querySelector('[aria-label="January 2, 2018"]');
             expect(testComponent.selected).toBeFalsy();
 
             (monthCell as HTMLElement).click();
@@ -525,6 +418,7 @@ describe('OwlCalendarComponent', () => {
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <owl-date-time-calendar
                 [(selected)]="selected"
@@ -544,6 +438,7 @@ class StandardCalendarComponent {
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <owl-date-time-calendar [selectMode]="selectMode"
                                 [pickerMoment]="pickerMoment"
@@ -561,6 +456,7 @@ class CalendarWithMinMaxComponent {
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <owl-date-time-calendar [selectMode]="selectMode"
                                 [pickerMoment]="pickerMoment"
@@ -576,6 +472,7 @@ class CalendarWithCalendarWeeks {
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <owl-date-time-calendar [(selected)]="selected"
                                 [selectMode]="selectMode"

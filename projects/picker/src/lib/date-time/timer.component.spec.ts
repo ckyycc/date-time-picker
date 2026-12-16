@@ -2,13 +2,8 @@
  * timer.component.spec
  */
 
-import { EventEmitter } from '@angular/core';
-import {
-    ComponentFixture,
-    fakeAsync,
-    flush,
-    TestBed
-} from '@angular/core/testing';
+import { EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OwlDateTimeIntl } from './date-time-picker-intl.service';
 import { Component, DebugElement, NgZone } from '@angular/core';
 import { discardPeriodicTasks } from '@angular/core/testing';
@@ -18,18 +13,7 @@ import { By } from '@angular/platform-browser';
 import { OwlTimerComponent } from './timer.component';
 import { dispatchFakeEvent } from '../../test-helpers';
 
-const JAN = 0,
-    FEB = 1,
-    MAR = 2,
-    APR = 3,
-    MAY = 4,
-    JUN = 5,
-    JUL = 6,
-    AUG = 7,
-    SEP = 8,
-    OCT = 9,
-    NOV = 10,
-    DEC = 11;
+const JAN = 0, FEB = 1, MAR = 2, APR = 3, MAY = 4, JUN = 5, JUL = 6, AUG = 7, SEP = 8, OCT = 9, NOV = 10, DEC = 11;
 
 class MockNgZone extends NgZone {
     onStable: EventEmitter<any> = new EventEmitter(false);
@@ -48,6 +32,12 @@ class MockNgZone extends NgZone {
 }
 
 describe('OwlTimerComponent', () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ advanceTimeDelta: 1, shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
     let zone: MockNgZone;
 
     beforeEach(() => {
@@ -72,18 +62,14 @@ describe('OwlTimerComponent', () => {
             fixture = TestBed.createComponent(StandardTimerComponent);
             fixture.detectChanges();
 
-            timerDebugElement = fixture.debugElement.query(
-                By.directive(OwlTimerComponent)
-            );
+            timerDebugElement = fixture.debugElement.query(By.directive(OwlTimerComponent));
             timerElement = timerDebugElement.nativeElement;
             testComponent = fixture.componentInstance;
             timerInstance = timerDebugElement.componentInstance;
         });
 
         it('should have two timer boxes if showSecondsTimer set to false', () => {
-            const timerBoxes = timerElement.querySelectorAll(
-                'owl-date-time-timer-box'
-            );
+            const timerBoxes = timerElement.querySelectorAll('owl-date-time-timer-box');
             expect(timerInstance.showSecondsTimer).toBeFalsy();
             expect(timerBoxes.length).toBe(2);
         });
@@ -92,17 +78,13 @@ describe('OwlTimerComponent', () => {
             testComponent.showSecondsTimer = true;
             fixture.detectChanges();
 
-            const timerBoxes = timerElement.querySelectorAll(
-                'owl-date-time-timer-box'
-            );
+            const timerBoxes = timerElement.querySelectorAll('owl-date-time-timer-box');
             expect(timerInstance.showSecondsTimer).toBeTruthy();
             expect(timerBoxes.length).toBe(3);
         });
 
         it('should NOT have the hour12 toggle button if hour12Timer set to false', () => {
-            const toggleBtn = timerElement.querySelector(
-                'button.owl-dt-timer-hour12-box'
-            );
+            const toggleBtn = timerElement.querySelector('button.owl-dt-timer-hour12-box');
             expect(timerInstance.hour12Timer).toBeFalsy();
             expect(toggleBtn).toBeFalsy();
         });
@@ -111,73 +93,61 @@ describe('OwlTimerComponent', () => {
             testComponent.hour12Timer = true;
             fixture.detectChanges();
 
-            const toggleBtn = timerElement.querySelector(
-                'button.owl-dt-timer-hour12-box'
-            );
+            const toggleBtn = timerElement.querySelector('button.owl-dt-timer-hour12-box');
             expect(timerInstance.hour12Timer).toBeTruthy();
             expect(toggleBtn).toBeTruthy();
         });
 
-        it('should dispatch an event when a timer arrow button clicked', fakeAsync(() => {
-            spyOn(testComponent, 'handleSelectedChange');
+        it('should dispatch an event when a timer arrow button clicked', async () => {
+            vi.spyOn(testComponent, 'handleSelectedChange').mockReturnValue(undefined);
             expect(testComponent.handleSelectedChange).not.toHaveBeenCalled();
 
             testComponent.showSecondsTimer = true;
             fixture.detectChanges();
 
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(6);
 
             for (let i = 0; i < arrowBtns.length; i++) {
                 arrowBtns[i].click();
                 fixture.detectChanges();
-                flush();
+                await vi.runAllTimersAsync();
             }
 
             expect(testComponent.handleSelectedChange).toHaveBeenCalledTimes(6);
-        }));
+        });
 
-        it('should dispatch an event when hour12 toggle button clicked', fakeAsync(() => {
-            spyOn(testComponent, 'handleSelectedChange');
+        it('should dispatch an event when hour12 toggle button clicked', async () => {
+            vi.spyOn(testComponent, 'handleSelectedChange').mockReturnValue(undefined);
             expect(testComponent.handleSelectedChange).not.toHaveBeenCalled();
 
             testComponent.hour12Timer = true;
             fixture.detectChanges();
 
-            const toggleBtn = timerElement.querySelector<HTMLButtonElement>(
-                'button.owl-dt-timer-hour12-box'
-            );
+            const toggleBtn = timerElement.querySelector<HTMLButtonElement>('button.owl-dt-timer-hour12-box');
 
             toggleBtn.click();
             fixture.detectChanges();
-            flush();
+            await vi.runAllTimersAsync();
 
             expect(testComponent.handleSelectedChange).toHaveBeenCalledTimes(1);
-        }));
+        });
 
-        it('should add or minus stepHour hours when hour arrow button clicked', fakeAsync(() => {
+        it('should add or minus stepHour hours when hour arrow button clicked', async () => {
             expect(timerInstance.stepHour).toBe(1);
 
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(4);
 
             arrowBtns[0].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 13, 30, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 13, 30, 30));
 
             arrowBtns[1].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
 
             testComponent.stepHour = 2;
             fixture.detectChanges();
@@ -185,40 +155,30 @@ describe('OwlTimerComponent', () => {
 
             arrowBtns[0].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 14, 30, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 14, 30, 30));
 
             arrowBtns[1].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
-        }));
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
+        });
 
-        it('should add or minus stepMinute minutes when minute arrow button clicked', fakeAsync(() => {
+        it('should add or minus stepMinute minutes when minute arrow button clicked', async () => {
             expect(timerInstance.stepMinute).toBe(1);
 
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(4);
 
             arrowBtns[2].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 31, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 31, 30));
 
             arrowBtns[3].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
 
             testComponent.stepMinute = 2;
             fixture.detectChanges();
@@ -226,42 +186,32 @@ describe('OwlTimerComponent', () => {
 
             arrowBtns[2].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 32, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 32, 30));
 
             arrowBtns[3].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
-        }));
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
+        });
 
-        it('should add or minus stepSecond seconds when second arrow button clicked', fakeAsync(() => {
+        it('should add or minus stepSecond seconds when second arrow button clicked', async () => {
             expect(timerInstance.stepSecond).toBe(1);
 
             testComponent.showSecondsTimer = true;
             fixture.detectChanges();
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(6);
 
             arrowBtns[4].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 31)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 31));
 
             arrowBtns[5].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
 
             testComponent.stepSecond = 2;
             fixture.detectChanges();
@@ -269,44 +219,34 @@ describe('OwlTimerComponent', () => {
 
             arrowBtns[4].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 32)
-            );
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 32));
 
             arrowBtns[5].click();
             fixture.detectChanges();
-            flush();
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 12, 30, 30)
-            );
-        }));
+            await vi.runAllTimersAsync();
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 12, 30, 30));
+        });
 
-        it('should toggle between PM and AM when hour12 toggle button clicked', fakeAsync(() => {
+        it('should toggle between PM and AM when hour12 toggle button clicked', async () => {
             testComponent.hour12Timer = true;
             fixture.detectChanges();
 
-            const toggleBtn = timerElement.querySelector<HTMLButtonElement>(
-                'button.owl-dt-timer-hour12-box'
-            );
+            const toggleBtn = timerElement.querySelector<HTMLButtonElement>('button.owl-dt-timer-hour12-box');
             expect(toggleBtn.innerHTML).toContain('PM');
 
             toggleBtn.click();
             fixture.detectChanges();
-            flush();
+            await vi.runAllTimersAsync();
 
             expect(toggleBtn.innerHTML).toContain('AM');
-            expect(testComponent.pickerMoment).toEqual(
-                new Date(2018, JAN, 31, 0, 30, 30)
-            );
-        }));
+            expect(testComponent.pickerMoment).toEqual(new Date(2018, JAN, 31, 0, 30, 30));
+        });
 
         it('should disable all down arrow button if pickerMoment equals to minDateTime', () => {
             testComponent.showSecondsTimer = true;
             fixture.detectChanges();
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(6);
 
             testComponent.pickerMoment = new Date(testComponent.minDateTime);
@@ -326,9 +266,7 @@ describe('OwlTimerComponent', () => {
         it('should disable all up arrow button if pickerMoment equals to maxDateTime', () => {
             testComponent.showSecondsTimer = true;
             fixture.detectChanges();
-            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>(
-                'button.owl-dt-control-arrow-button'
-            );
+            const arrowBtns = timerElement.querySelectorAll<HTMLButtonElement>('button.owl-dt-control-arrow-button');
             expect(arrowBtns.length).toBe(6);
 
             testComponent.pickerMoment = new Date(testComponent.maxDateTime);
@@ -345,7 +283,7 @@ describe('OwlTimerComponent', () => {
             expect(arrowBtns[5].hasAttribute('disabled')).toBe(false);
         });
 
-        it('should not reformat input text while field is focused', fakeAsync(() => {
+        it('should not reformat input text while field is focused', async () => {
             const timeCells = timerElement.querySelectorAll<HTMLInputElement>('.owl-dt-timer-input');
 
             dispatchFakeEvent(timeCells[0], 'focusin');
@@ -363,13 +301,14 @@ describe('OwlTimerComponent', () => {
             expect(timeCells[1].value).toEqual('8');
 
 
-            flush();
-        }));
+            await vi.runAllTimersAsync();
+        });
     });
 });
 
 @Component({
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <owl-date-time-timer
                 [hour12Timer]="hour12Timer"
