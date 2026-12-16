@@ -72,6 +72,14 @@
                   "maximumWarning": "6kb"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "polyfills": [
+                "src/polyfills.ts"
+              ]
             }
           }
         },
@@ -93,20 +101,17 @@
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
             "tsConfig": "src/tsconfig.spec.json",
-            "karmaConfig": "src/karma.conf.js",
-            "styles": [
-              "src/styles.scss"
+            "reporters": [
+              "default"
             ],
-            "scripts": [],
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ]
+            "setupFiles": [
+              "src/test.ts"
+            ],
+            "buildTarget": ":build:testing",
+            "runner": "vitest"
           }
         },
         "lint": {
@@ -170,11 +175,20 @@
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "projects/picker/src/test.ts",
             "tsConfig": "projects/picker/tsconfig.spec.json",
-            "karmaConfig": "projects/picker/karma.conf.js"
+            "runner": "vitest",
+            "setupFiles": [
+              "projects/picker/src/test.ts"
+            ],
+            "reporters": [
+              "default"
+            ],
+            "buildTarget": "date-time-picker-app:build:testing",
+            "browsers": [
+              "chromiumHeadless"
+            ]
           }
         },
         "lint": {

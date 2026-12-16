@@ -4,12 +4,14 @@
     "outDir": "../../out-tsc/lib",
   },
   "angularCompilerOptions": {
+    "compilationMode": "partial",
     "skipTemplateCodegen": true,
     "strictMetadataEmit": true,
     "fullTemplateTypeCheck": true,
     "strictInjectionParameters": true,
     "enableResourceInlining": true,
-    "enableIvy": true
+    "enableIvy": true,
+    "strictTemplates": false
   },
   "exclude": [
     "src/test.ts",
